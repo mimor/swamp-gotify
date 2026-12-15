@@ -1,0 +1,15 @@
+{
+  "tasks": {
+    "check": "deno check extensions/behaviors/",
+    "lint": "deno lint",
+    "fmt": "deno fmt",
+    "fmt:check": "deno fmt --check",
+    "test": "deno test --allow-net=127.0.0.1 --allow-env=GOTIFY_URL,GOTIFY_APP_TOKEN,GOTIFY_CLIENT_TOKEN extensions/behaviors/"
+  },
+  "lint": {
+    "rules": {
+      "exclude": ["no-import-prefix"]
+    }
+  },
+  "exclude": [".swamp/", "_tmp/", ".claude/"]
+}

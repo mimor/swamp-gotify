@@ -1,0 +1,82 @@
+{
+  "extension": "@mimor/gotify",
+  "version": "2026.12.15.1",
+  "reviewedAt": "2026-12-15T01:58:56Z",
+  "dimensions": [
+    {
+      "id": "credentials-secrets",
+      "verdict": "pass",
+      "note": "clientToken and appToken are sensitive global arguments with an environment fallback; the README wires both from a vault or from data by expression. The token create receives goes only to the secret resource, whose field is sensitive; withoutToken strips it from every state record, and request() replaces the token in any quoted answer. No token is logged."
+    },
+    {
+      "id": "logging-quality",
+      "verdict": "pass",
+      "note": "Every mutating method logs one info line on completion with structured placeholders; status logs a warning when the server is not green, adopt warns when it replaces a tracked object whose secret is now stale. By design there is no entry line, and get and sync log nothing beyond swamp's own run log. Nothing sensitive is logged."
+    },
+    {
+      "id": "error-handling",
+      "verdict": "pass",
+      "note": "Every refusal by the server is a GotifyError with the HTTP status and Gotify's errorDescription (or the start of the body). Missing url, token or applicationId fail before any request. Every method throws before it writes. A 403 on delete names elevation; a redirect is refused and named, never followed."
+    },
+    {
+      "id": "testing-completeness",
+      "verdict": "pass",
+      "note": "241 tests, one _test.ts beside each entry file, using createModelTestContext against a local Deno.serve stand-in of Gotify 3.1.1; none touches a real server. Every method on success, 400/401/403/404 refusals, missing tokens, create on a live object, delete of a gone object, no token in state or item data, the token in secret, the right token per message method, and deleteAll scoped to one application."
+    },
+    {
+      "id": "idempotency-resilience",
+      "verdict": "pass",
+      "note": "Delete of an object or message that is already gone records not_found and succeeds. Deliberate departure: create refuses when the instance tracks a live object instead of returning one by name, because Gotify allows two applications with one name. If a write after a create fails, the error names the id so the object can be adopted or deleted."
+    },
+    {
+      "id": "api-contracts",
+      "verdict": "pass",
+      "note": "Answers are parsed with zod before use (objects, created token, message pages, version, health); findObject casts the list answer, which a wrong server would fail on. message list pages by since up to limit; it writes one record per message, so the cut-off is logged rather than recorded as a truncated field. Paths and bodies match Gotify 3.1.1 as probed on throwaway servers (PUT sends every field because it replaces). A self-hosted Gotify has no rate limit to honour."
+    },
+    {
+      "id": "resource-management",
+      "verdict": "pass",
+      "note": "request() reads every body, of errors too, so each connection is released; the run's AbortSignal is passed to every fetch. No file or temporary resource is opened. Every object create makes is tracked by id in state."
+    },
+    {
+      "id": "published-surface-hygiene",
+      "verdict": "pass",
+      "note": "README, descriptions and fixtures use gotify.example.net and 127.0.0.1 only; tests use made-up tokens such as client-token. An rg scan of every tracked file found no private address, internal hostname, e-mail or real token. The LICENSE names the copyright holder, as intended."
+    },
+    {
+      "id": "schema-strictness",
+      "verdict": "pass",
+      "note": "Global argument, method argument, secret and cleared schemas are plain z.object. Deliberate departure: the server object schemas are z.looseObject so that what the server returns is stored whole. The fields the methods and the README examples rely on (id, name, description, defaultPriority, appid, message, title, priority, extras, date) are declared; client fields such as lastUsed and elevatedUntil are stored but not declared. Follow-up, not a blocker: declare them."
+    },
+    {
+      "id": "lifetime-gc",
+      "verdict": "pass",
+      "note": "state, secret, status and cleared are lifetime infinite with garbageCollection 10. message records, which hold message text in plain data, are 7d with garbageCollection 7d."
+    },
+    {
+      "id": "crud-completeness",
+      "verdict": "pass",
+      "note": "application and client have create, adopt, get, sync, update, delete and list. message has no update because Gotify messages cannot be changed; server reads status and has one destructive action."
+    },
+    {
+      "id": "preflight-checks",
+      "verdict": "pass",
+      "note": "Pre-flight validation runs inside each method before any request: url, the token the method needs, applicationId, a name that would clash with item-<id>, and create refusing on a live object. There are no labelled checks to skip, as there is no policy or live check worth skipping separately."
+    },
+    {
+      "id": "instance-names",
+      "verdict": "pass",
+      "note": "application and client: <name> (sanitised), secret-<name>, item-<id>; a name of the form item-<id> is refused. message: sent, item-<id> (spec message) and cleared. server: status and cleared. No two methods write different shapes to one name."
+    },
+    {
+      "id": "data-access",
+      "verdict": "pass",
+      "note": "Stored state is read back with context.readResource only (application and client get, sync, update, delete, create, adopt)."
+    },
+    {
+      "id": "version-upgrades",
+      "verdict": "na",
+      "note": "First published version."
+    }
+  ]
+}

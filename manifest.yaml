@@ -1,0 +1,29 @@
+manifestVersion: 1
+name: "@mimor/gotify"
+version: "2026.12.15.1"
+license: MIT
+repository: https://github.com/mimor/swamp-gotify
+description: |
+  Drives a Gotify server from swamp. The message type sends messages as one
+  Gotify application, with optional title, priority and markdown, and lists and
+  deletes the messages of that application. The application type creates,
+  adopts, updates, lists and deletes applications, and keeps the token of an
+  application it creates in a swamp vault. The client type does the same for
+  clients. The server type reads the version and health of the server, and
+  deletes every message on it.
+
+behaviors:
+  - application.ts
+  - client.ts
+  - message.ts
+  - server.ts
+
+additionalFiles:
+  - README.md
+  - LICENSE
+
+labels:
+  - gotify
+  - notifications
+  - push
+  - messaging
